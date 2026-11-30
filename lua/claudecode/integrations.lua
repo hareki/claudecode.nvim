@@ -120,7 +120,7 @@ function M._get_nvim_tree_selection()
 
   if marks and #marks > 0 then
     for _, mark in ipairs(marks) do
-      if mark.type == "file" and mark.absolute_path and mark.absolute_path ~= "" then
+      if (mark.type == "file" or mark.type == "link") and mark.absolute_path and mark.absolute_path ~= "" then
         -- Check if it's not a root-level file (basic protection)
         if not string.match(mark.absolute_path, "^/[^/]*$") then
           table.insert(files, mark.absolute_path)
@@ -135,7 +135,7 @@ function M._get_nvim_tree_selection()
 
   local node = nvim_tree_api.tree.get_node_under_cursor()
   if node then
-    if node.type == "file" and node.absolute_path and node.absolute_path ~= "" then
+    if (node.type == "file" or node.type == "link") and node.absolute_path and node.absolute_path ~= "" then
       -- Check if it's not a root-level file (basic protection)
       if not string.match(node.absolute_path, "^/[^/]*$") then
         return { node.absolute_path }, nil

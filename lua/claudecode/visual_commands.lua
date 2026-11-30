@@ -388,7 +388,7 @@ function M.get_files_from_visual_selection(visual_data)
           node.absolute_path
         )
 
-        if node.type == "file" and node.absolute_path and node.absolute_path ~= "" then
+        if (node.type == "file" or node.type == "link") and node.absolute_path and node.absolute_path ~= "" then
           -- Check if it's not a root-level file (basic protection)
           if not string.match(node.absolute_path, "^/[^/]*$") then
             table.insert(files, node.absolute_path)
