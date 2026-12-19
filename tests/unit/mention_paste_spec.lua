@@ -249,9 +249,23 @@ describe("mention_paste.paste through the real send_to_terminal", function()
     saved_server = package.loaded["claudecode.server.init"]
     package.loaded["claudecode.server.init"] = {}
     package.loaded["claudecode.terminal"] = nil
-    require("claudecode.terminal").get_active_terminal_bufnr = function()
-      return BUF
-    end
+    -- send_to_terminal asks the provider for the buffer, so a provider names it
+    local function noop() end
+    require("claudecode.terminal").setup({
+      provider = {
+        setup = noop,
+        open = noop,
+        close = noop,
+        simple_toggle = noop,
+        focus_toggle = noop,
+        get_active_bufnr = function()
+          return BUF
+        end,
+        is_available = function()
+          return true
+        end,
+      },
+    }, nil, {})
     vim._buffers[BUF] = { lines = {}, options = {}, b_vars = { terminal_job_id = 42 } }
 
     written = {}
