@@ -83,6 +83,7 @@
 ---@field simple_toggle fun(cmd_string: string, env_table: table, effective_config: ClaudeCodeTerminalConfig)
 ---@field focus_toggle fun(cmd_string: string, env_table: table, effective_config: ClaudeCodeTerminalConfig)
 ---@field get_active_bufnr fun(): number?
+---@field get_active_pane? fun(): any The multiplexer pane Claude runs in, for a provider that runs it outside Neovim
 ---@field is_available fun(): boolean
 ---@field ensure_visible? function
 ---@field send_text? fun(text: string, submit: boolean): boolean Type text into a Claude that runs outside Neovim (`text` has "\n" line breaks only); `send_to_terminal` uses it instead of the buffer's channel

@@ -437,6 +437,11 @@ function M.new(backend)
     return nil
   end
 
+  ---The pane this provider started, as the backend names it, without asking the multiplexer whether it still runs.
+  function provider.get_active_pane()
+    return handle
+  end
+
   function provider.is_available()
     return backend.available()
   end

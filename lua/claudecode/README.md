@@ -74,7 +74,7 @@ Module map (direct files):
 
 ### Other modules
 
-- `terminal.lua`: `setup`, `open`, `close`, `simple_toggle`, `focus_toggle`, `toggle`, `toggle_open_no_focus`, `ensure_visible`, `hide_float`, `get_active_terminal_bufnr`, and `send_to_terminal(text, { submit = true, focus = false })` [terminal.lua:M.send_to_terminal]
+- `terminal.lua`: `setup`, `open`, `close`, `simple_toggle`, `focus_toggle`, `toggle`, `toggle_open_no_focus`, `ensure_visible`, `hide_float`, `get_active_terminal_bufnr`, `get_active_pane` (the pane of the `rex` or `ghostty` provider, by its saved handle, with no query to the multiplexer), and `send_to_terminal(text, { submit = true, focus = false })` [terminal.lua:M.send_to_terminal]
 - `terminal.lua`: `open`, `simple_toggle`, and `focus_toggle` take `(opts_override, cmd_args)` and call the provider method of the same name with `(cmd_string, env_table, effective_config)`. `M.toggle` calls `M.simple_toggle`, not the provider's `toggle`. `toggle_open_no_focus` and `ensure_visible` call the provider's `ensure_visible` when it has one, else open the terminal without focus when it is not visible [terminal.lua:M.toggle] [terminal.lua:ensure_terminal_visible_no_focus]
 - `terminal.lua` test hook: `_get_managed_terminal_for_test()` returns the provider's `_get_terminal_for_test()` result, or nil [terminal.lua:M._get_managed_terminal_for_test]
 - `terminal.lua` defaults: `split_side = "right"`, `split_width_percentage = 0.30`, `diff_split_width_percentage = nil`, `provider = "auto"`, `show_native_term_exit_tip = true`, `auto_close = true`, `auto_insert = true`, `env = {}`, `snacks_win_opts = {}`, `fix_streamed_paste = "auto"`, `cwd = nil`, `git_repo_cwd = false`, and `cwd_provider = nil` [terminal.lua:M.defaults]

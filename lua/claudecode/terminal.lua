@@ -716,6 +716,14 @@ function M.get_active_terminal_bufnr()
   return get_provider().get_active_bufnr()
 end
 
+---Gets the pane that the "rex" or "ghostty" provider runs Claude in, as that multiplexer names it: a Rex block ID, or
+---a Ghostty terminal ID. The multiplexer is not asked, so a pane that closed since the last terminal call still counts.
+---@return any|nil pane nil with any other provider, and while the pane provider has started no pane.
+function M.get_active_pane()
+  local provider = get_provider()
+  return provider.get_active_pane and provider.get_active_pane() or nil
+end
+
 ---Sends raw text to the running Claude Code terminal's job channel, as if it were
 ---typed at the prompt. By default a trailing carriage return submits the line.
 ---
