@@ -70,7 +70,6 @@ function backend.spawn(argv, opts)
   elseif session == nil then
     return nil, "Rex did not name the session of REX_BLOCK (`rex block inspect " .. anchor .. "` failed)"
   end
-  local ratio = math.min(99, math.max(1, math.floor(opts.width * 100 + 0.5)))
   local args = {
     "split",
     "-s",
@@ -78,8 +77,6 @@ function backend.spawn(argv, opts)
     "-b",
     anchor,
     "--split=" .. opts.side,
-    "--ratio",
-    tostring(ratio),
     "--focus=" .. tostring(opts.focus),
     "--label",
     label(),
@@ -184,14 +181,12 @@ function backend.show(block, placement)
     local zoomed = zoomed_over(session, block, result.block.window_id)
     return zoomed == nil or api_call(session, "session.zoom_block", { block_id = zoomed, zoom = false })
   end
-  local left = placement.side == "left"
+  -- No ratio, here or on the split: Rex's Autobalance evens the panes out, and shows a notice when it overrides one.
   return api_call(session, "session.move_block", {
     block_id = block,
     anchor_block_id = anchor,
     direction = "horizontal",
-    side = left and "before" or "after",
-    -- The ratio is the share of the left part.
-    ratio = left and placement.width or (1 - placement.width),
+    side = placement.side == "left" and "before" or "after",
   })
 end
 

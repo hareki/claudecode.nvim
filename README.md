@@ -831,8 +831,7 @@ the pane provider to get a warning when it is not available:
   opts = {
     terminal = {
       provider = "rex", -- or "ghostty"
-      split_side = "right", -- which side of Neovim's pane
-      split_width_percentage = 0.30, -- Rex only: Ghostty splits in half
+      split_side = "right", -- which side of Neovim's pane; the split is even, whatever split_width_percentage says
     },
   },
 }

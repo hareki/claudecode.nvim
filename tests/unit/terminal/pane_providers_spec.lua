@@ -389,8 +389,6 @@ describe("multiplexer pane providers", function()
         "-b",
         "block:nvim",
         "--split=right",
-        "--ratio",
-        "40",
         "--focus=true",
         "--label",
         "claudecode:4242",
@@ -452,18 +450,17 @@ describe("multiplexer pane providers", function()
       local params = _G.json_decode(move.argv[8])
       assert.are.equal("block:nvim", params.anchor_block_id)
       assert.are.equal("after", params.side)
-      assert.are.equal(0.6, params.ratio)
+      assert.is_nil(params.ratio)
       assert.are.equal(1, #runs_with("split"))
     end)
 
-    it("puts a left pane before Neovim with its own share as the ratio", function()
+    it("puts a left pane before Neovim", function()
       local left = { split_side = "left", split_width_percentage = 0.3, auto_close = true }
       rex.open("claude", {}, left, true)
       rex.simple_toggle("claude", {}, left)
       rex.simple_toggle("claude", {}, left)
       local params = _G.json_decode(runs_with("session.move_block")[1].argv[8])
       assert.are.equal("before", params.side)
-      assert.are.equal(0.3, params.ratio)
     end)
 
     it(
