@@ -44,13 +44,15 @@ end
 
 ---Paste @ mentions into the managed Claude terminal as one bracketed paste.
 ---@param mentions { file_path: string, start_line: number|nil, end_line: number|nil }[]
----@return boolean pasted False when there is no managed terminal to paste into or the write failed
+---@return boolean pasted False when there is no managed terminal or pane to paste into or the write failed
 function M.paste(mentions)
   local terminal = require("claudecode.terminal")
   -- Checked here because send_to_terminal warns when no terminal is running, which is routine
   -- whenever Claude runs outside Neovim. The existence checks keep partial terminal stubs working.
   local bufnr = terminal.get_active_terminal_bufnr and terminal.get_active_terminal_bufnr()
-  if not bufnr or not terminal.send_to_terminal then
+  -- A provider that runs Claude in a multiplexer pane has no buffer, and send_to_terminal types into its pane.
+  local pane = terminal.get_active_pane and terminal.get_active_pane()
+  if not (bufnr or pane) or not terminal.send_to_terminal then
     return false
   end
 

@@ -65,7 +65,7 @@ describe("@ mention delivery through the Claude terminal (#249)", function()
     }, match._)
   end
 
-  ---@param opts { bufnr?: integer, paste_ok?: boolean }?
+  ---@param opts { bufnr?: integer, pane?: string, paste_ok?: boolean }?
   local function setup(opts)
     opts = opts or {}
 
@@ -73,6 +73,9 @@ describe("@ mention delivery through the Claude terminal (#249)", function()
       ensure_visible = function() end,
       get_active_terminal_bufnr = function()
         return opts.bufnr
+      end,
+      get_active_pane = function()
+        return opts.pane
       end,
       send_to_terminal = spy.new(function()
         return opts.paste_ok ~= false
@@ -145,6 +148,16 @@ describe("@ mention delivery through the Claude terminal (#249)", function()
   describe("send_at_mention", function()
     it("pastes into the managed terminal instead of broadcasting", function()
       setup({ bufnr = 7 })
+
+      local ok = claudecode.send_at_mention("/Users/test/project/src/foo.lua", 2, 4, "test")
+
+      assert.is_true(ok)
+      assert_pasted("@/Users/test/project/src/foo.lua#L3-5 ")
+      assert.spy(mock_server.broadcast).was_not_called()
+    end)
+
+    it("pastes into the pane of a provider that runs Claude in a multiplexer", function()
+      setup({ pane = "block:claude" })
 
       local ok = claudecode.send_at_mention("/Users/test/project/src/foo.lua", 2, 4, "test")
 
