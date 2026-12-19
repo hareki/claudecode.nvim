@@ -845,7 +845,8 @@ Neovim closes the pane, as it ends the native terminal's Claude.
 - **`rex`** needs Neovim to run in a Rex terminal (`REX_BLOCK` set) and `rex` on `PATH`. It splits
   Neovim's block with `rex split`. Hiding detaches the block, so Claude keeps running off screen, and showing places it
   beside Neovim again (or undoes a zoom of Neovim's block that covers it). The block gets no label, so its pane shows Claude's own title (both providers
-  keep the pane across a reload).
+  keep the pane across a reload). With `provider_opts = { rex_zoom = true }` Claude's block and Neovim's take turns
+  filling the window: focusing Claude zooms its block, and hiding it zooms Neovim's.
 - **`ghostty`** needs Neovim to run in Ghostty on macOS (`TERM_PROGRAM=ghostty`) and drives Ghostty through its
   AppleScript dictionary (`macos-applescript`, on by default). It finds Neovim's split by its tty. Ghostty cannot take a
   split off screen, so hiding zooms Neovim's split over Claude's (also when you zoom with Ghostty's own key, the plugin

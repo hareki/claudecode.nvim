@@ -45,6 +45,7 @@
 -- Terminal provider-specific options
 ---@class ClaudeCodeTerminalProviderOptions
 ---@field external_terminal_cmd string|(fun(cmd: string, env: table): string)|table|nil Command for external terminal (string template with %s or function)
+---@field rex_zoom boolean? rex provider: Claude's block and Neovim's take turns filling the window, instead of sharing it
 
 -- Working directory resolution context and provider
 ---@class ClaudeCodeCwdContext

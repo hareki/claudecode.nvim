@@ -23,6 +23,7 @@ local utils = require("claudecode.utils")
 ---A backend speaks to one multiplexer. Each call runs synchronously.
 ---@class ClaudeCodePaneBackend
 ---@field name string The provider name, for messages
+---@field setup? fun(config: table) Read the terminal config, `provider_opts` included
 ---@field available fun(): boolean Whether Neovim runs inside this multiplexer and its tool is installed
 ---@field spawn fun(argv: string[], opts: ClaudeCodePaneSpawnOpts): any, string? Run argv in a new pane; returns its handle, or nil and an error
 ---@field find? fun(): any The handle of a pane this Neovim started, found in the multiplexer, or nil
@@ -235,6 +236,9 @@ function M.new(backend)
 
   function provider.setup(config)
     term_config = config or {}
+    if backend.setup then
+      backend.setup(term_config)
+    end
     if handle ~= nil then
       -- A pane adopted across a reload still closes with Neovim.
       close_on_exit()

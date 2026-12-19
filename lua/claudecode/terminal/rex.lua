@@ -52,6 +52,23 @@ local function api_call(session, method, params)
   return rex({ "api", "call", "-s", session, method, vim.json.encode(params) }) == 0
 end
 
+---Whether Claude's block and Neovim's take turns filling the window (`provider_opts.rex_zoom`).
+local zoom = false
+
+---@param config table The terminal config
+function backend.setup(config)
+  local opts = config.provider_opts
+  zoom = type(opts) == "table" and opts.rex_zoom == true
+end
+
+---Focuses `block` and zooms it. One call: a focus of its own would end the other block's zoom first and show the split.
+---@param session string
+---@param block string
+---@return boolean
+local function zoom_to(session, block)
+  return api_call(session, "session.zoom_block", { block_id = block, zoom = true })
+end
+
 ---Asks Rex nothing: every terminal call checks this, and REX_BLOCK says that Neovim runs in Rex.
 function backend.available()
   local block = vim.env.REX_BLOCK
@@ -72,7 +89,7 @@ function backend.spawn(argv, opts)
     "-b",
     anchor,
     "--split=" .. opts.side,
-    "--focus=" .. tostring(opts.focus),
+    "--focus=" .. tostring(opts.focus and not zoom),
     "--cwd",
     opts.cwd,
     "--json",
@@ -91,6 +108,9 @@ function backend.spawn(argv, opts)
   local block = ok and type(result) == "table" and type(result.block_ids) == "table" and result.block_ids[1]
   if type(block) ~= "string" then
     return nil, "rex split did not return a block ID"
+  end
+  if zoom and opts.focus then
+    zoom_to(session, block)
   end
   return block
 end
@@ -139,8 +159,14 @@ function backend.status(block)
 end
 
 function backend.hide(block)
-  local session = location()
-  return session ~= nil and api_call(session, "session.detach_block", { block_id = block })
+  local session, anchor = location()
+  if session == nil then
+    return false
+  end
+  if zoom then
+    return zoom_to(session, anchor)
+  end
+  return api_call(session, "session.detach_block", { block_id = block })
 end
 
 ---Only called on a hidden block: a placed one is under a zoom, which this undoes.
@@ -153,7 +179,9 @@ function backend.show(block, placement)
   local ok, result = pcall(vim.json.decode, code == 0 and stdout or "")
   if ok and type(result) == "table" and type(result.block) == "table" and result.block.placement ~= "detached" then
     local zoomed = zoomed_over(session, block, result.block.window_id)
-    return zoomed == nil or api_call(session, "session.zoom_block", { block_id = zoomed, zoom = false })
+    -- With rex_zoom the other block keeps its zoom: an open with focus zooms Claude's block next, and one without
+    -- must not take the window from Neovim.
+    return zoomed == nil or zoom or api_call(session, "session.zoom_block", { block_id = zoomed, zoom = false })
   end
   -- No ratio, here or on the split: Rex's Autobalance evens the panes out, and shows a notice when it overrides one.
   return api_call(session, "session.move_block", {
@@ -166,7 +194,13 @@ end
 
 function backend.focus(block)
   local session = location()
-  return session ~= nil and rex({ "focus", "-s", session, block }) == 0
+  if session == nil then
+    return false
+  end
+  if zoom then
+    return zoom_to(session, block)
+  end
+  return rex({ "focus", "-s", session, block }) == 0
 end
 
 function backend.close(block)
