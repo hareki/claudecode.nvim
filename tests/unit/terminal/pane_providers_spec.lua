@@ -265,12 +265,6 @@ describe("multiplexer pane providers", function()
             '{"block":{"block_id":"' .. argv[7] .. '","placement":"' .. placement .. '","window_id":' .. window .. "}}"
         elseif command == "window" and argv[4] == "inspect" then
           return 0, '{"window_id":"window:w"' .. (zoomed and (',"zoomed_block_id":"' .. zoomed .. '"') or "") .. "}"
-        elseif command == "block" and argv[4] == "ls" then
-          local list = {}
-          for id in pairs(blocks) do
-            list[#list + 1] = '{"block_id":"' .. id .. '","label":"claudecode:4242"}'
-          end
-          return 0, '{"blocks":[' .. table.concat(list, ",") .. "]}"
         elseif command == "block" and argv[4] == "close" then
           blocks[argv[7]] = nil
         elseif command == "api" then
@@ -390,8 +384,6 @@ describe("multiplexer pane providers", function()
         "block:nvim",
         "--split=right",
         "--focus=true",
-        "--label",
-        "claudecode:4242",
         "--cwd",
         "/project",
         "--json",
@@ -524,11 +516,15 @@ describe("multiplexer pane providers", function()
       assert.are.equal(2, #runs_with("split"))
     end)
 
-    it("adopts the block a reloaded plugin started, by its label", function()
-      blocks["block:old"] = "placed"
+    it("keeps its block across a plugin reload, and gives it no label", function()
+      rex.open("claude", {}, config, true)
+      assert.is_false(has_arg(runs_with("split")[1], "--label"))
+      rex = reload("rex")
+      rex.setup(config)
       rex.simple_toggle("claude", {}, config)
-      assert.are.equal(0, #runs_with("split"))
-      assert.are.equal("detached", blocks["block:old"])
+      assert.are.equal(1, #runs_with("split"))
+      assert.are.equal("detached", blocks["block:claude"])
+      assert.are.equal(0, #runs_with("ls"))
     end)
 
     it("types the same bytes as the native terminal", function()
@@ -574,13 +570,13 @@ describe("multiplexer pane providers", function()
       assert.is_nil(blocks["block:claude"])
     end)
 
-    it("starts one block when Neovim opens Claude while the first open looks for an adopted block", function()
+    it("starts one block when Neovim opens Claude again while the first split waits", function()
       local inner = responder
       local reentered = false
       responder = function(argv, input)
-        -- The lookup's answer, from before the callback runs.
+        -- The split's answer, from before the callback runs.
         local code, stdout, stderr = inner(argv, input)
-        if not reentered and argv[3] == "block" and argv[4] == "ls" then
+        if not reentered and argv[3] == "split" then
           reentered = true
           rex.open("claude", {}, config, false)
         end

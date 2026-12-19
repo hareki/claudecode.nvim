@@ -7,11 +7,6 @@ local pane = require("claudecode.terminal.pane")
 ---@type ClaudeCodePaneBackend
 local backend = { name = "rex" }
 
----The label marks the block as the one this Neovim started, so that a reloaded plugin finds it again.
-local function label()
-  return "claudecode:" .. tostring(vim.fn.getpid())
-end
-
 ---Runs `rex` without letting it start a server: one that is missing is not the one Neovim runs in.
 ---@param args string[]
 ---@param input string?
@@ -78,8 +73,6 @@ function backend.spawn(argv, opts)
     anchor,
     "--split=" .. opts.side,
     "--focus=" .. tostring(opts.focus),
-    "--label",
-    label(),
     "--cwd",
     opts.cwd,
     "--json",
@@ -100,25 +93,6 @@ function backend.spawn(argv, opts)
     return nil, "rex split did not return a block ID"
   end
   return block
-end
-
-function backend.find()
-  local session = location()
-  if session == nil then
-    return nil
-  end
-  local code, stdout = rex({ "block", "ls", "-s", session, "--json" })
-  local ok, result = pcall(vim.json.decode, stdout)
-  if code ~= 0 or not ok or type(result) ~= "table" or type(result.blocks) ~= "table" then
-    return nil
-  end
-  local wanted = label()
-  for _, block in ipairs(result.blocks) do
-    if type(block) == "table" and block.label == wanted and type(block.block_id) == "string" then
-      return block.block_id
-    end
-  end
-  return nil
 end
 
 ---The block that a zoom shows over `block` in its window, as `rex window inspect` reports it, or nil.
